@@ -1,15 +1,21 @@
 {
-  "name": "shiera-m3w2",
+  "name": "skycast-weather-dashboard",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "private": true,
+  "description": "A responsive weather dashboard built with TypeScript and the Open-Meteo API.",
+  "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "typecheck": "tsc --noEmit"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "weather",
+    "typescript",
+    "open-meteo"
+  ],
+  "author": "Yasmin Sherefa",
   "license": "ISC",
-  "type": "commonjs",
   "devDependencies": {
     "typescript": "^7.0.2"
   }

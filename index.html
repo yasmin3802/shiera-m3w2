@@ -1,277 +1,434 @@
-<!DOCTYPE html>
+<!doctype html>
 
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <meta name="description"
-        content="SkyCast is a modern weather dashboard with current conditions and a five-day forecast.">
+    <meta
+      name="description"
+      content="SkyCast is a modern weather dashboard with current conditions and a five-day forecast."
+    />
 
     <title>SkyCast | Weather Dashboard</title>
 
-    <link rel="stylesheet" href="style.css">
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E☀️%3C/text%3E%3C/svg%3E"
+    />
 
-</head>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&display=swap"
+      rel="stylesheet"
+    />
 
-<body>
+    <link rel="stylesheet" href="style.css" />
+  </head>
 
+  <body>
     <!-- Background -->
     <div class="sky-background" aria-hidden="true"></div>
     <div class="background-overlay" aria-hidden="true"></div>
 
     <!-- Main dashboard -->
-    <main class="dashboard">
+    <div class="dashboard">
+      <!-- Header -->
+      <header class="dashboard-header">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg
+              viewBox="0 0 48 48"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <circle
+                cx="24"
+                cy="24"
+                r="9"
+                stroke="currentColor"
+                stroke-width="2.5"
+              />
+              <path
+                d="M24 5V10"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+              />
+              <path
+                d="M24 38V43"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+              />
+              <path
+                d="M5 24H10"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+              />
+              <path
+                d="M38 24H43"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+              />
+              <path
+                d="M10.6 10.6L14.1 14.1"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+              />
+              <path
+                d="M33.9 33.9L37.4 37.4"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+              />
+              <path
+                d="M33.9 14.1L37.4 10.6"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+              />
+              <path
+                d="M10.6 37.4L14.1 33.9"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
 
-        <!-- Header -->
-        <header class="dashboard-header">
+          <div>
+            <h1>SKYCAST</h1>
+            <p>Weather, beautifully simplified.</p>
+          </div>
+        </div>
 
-            <div class="brand">
-                <div class="brand-icon" aria-hidden="true">
-                    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <circle cx="24" cy="24" r="9" stroke="currentColor" stroke-width="2.5" />
-                        <path d="M24 5V10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
-                        <path d="M24 38V43" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
-                        <path d="M5 24H10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
-                        <path d="M38 24H43" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
-                        <path d="M10.6 10.6L14.1 14.1" stroke="currentColor" stroke-width="2.5"
-                            stroke-linecap="round" />
-                        <path d="M33.9 33.9L37.4 37.4" stroke="currentColor" stroke-width="2.5"
-                            stroke-linecap="round" />
-                        <path d="M33.9 14.1L37.4 10.6" stroke="currentColor" stroke-width="2.5"
-                            stroke-linecap="round" />
-                        <path d="M10.6 37.4L14.1 33.9" stroke="currentColor" stroke-width="2.5"
-                            stroke-linecap="round" />
-                    </svg>
-                </div>
+        <div class="location-display">
+          <span class="location-icon" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M20 10C20 15 12 21 12 21C12 21 4 15 4 10C4 5.58 7.58 2 12 2C16.42 2 20 5.58 20 10Z"
+                stroke="currentColor"
+                stroke-width="1.8"
+              />
+              <circle
+                cx="12"
+                cy="10"
+                r="2.5"
+                stroke="currentColor"
+                stroke-width="1.8"
+              />
+            </svg>
+          </span>
 
-                <div>
-                    <h1>SKYCAST</h1>
-                    <p>Weather, beautifully simplified.</p>
-                </div>
-            </div>
+          <span id="location-name">Your Location</span>
+        </div>
+      </header>
 
-            <div class="location-display">
-                <span class="location-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M20 10C20 15 12 21 12 21C12 21 4 15 4 10C4 5.58 7.58 2 12 2C16.42 2 20 5.58 20 10Z"
-                            stroke="currentColor" stroke-width="1.8" />
-                        <circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="1.8" />
-                    </svg>
-                </span>
-
-                <span id="location-name">Your Location</span>
-            </div>
-
-        </header>
-
+      <main>
         <!-- Search -->
         <section class="search-section" aria-label="Search for a city">
+          <form id="search-form" class="search-form">
+            <div class="search-input-wrapper">
+              <span class="search-icon" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="11"
+                    cy="11"
+                    r="7"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  />
+                  <path
+                    d="M16.5 16.5L21 21"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </span>
 
-            <form id="search-form" class="search-form">
+              <input
+                type="text"
+                id="city-input"
+                name="city"
+                placeholder="Search for a city..."
+                autocomplete="off"
+                aria-label="City name"
+                required
+              />
 
-                <div class="search-input-wrapper">
+              <button
+                type="button"
+                id="clear-search"
+                class="clear-search"
+                aria-label="Clear search"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M6 6L18 18"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    d="M18 6L6 18"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </button>
+            </div>
 
-                    <span class="search-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
-                            <path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-                        </svg>
-                    </span>
+            <button type="submit" class="search-button">
+              <span>Search</span>
 
-                    <input type="text" id="city-input" name="city" placeholder="Search for a city..."
-                        autocomplete="off" aria-label="City name" required>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <path
+                  d="M5 12H19"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M13 6L19 12L13 18"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+          </form>
 
-                    <button type="button" id="clear-search" class="clear-search" aria-label="Clear search">
-                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-                            <path d="M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-                        </svg>
-                    </button>
-
-                </div>
-
-                <button type="submit" class="search-button">
-                    <span>Search</span>
-
-                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <path d="M5 12H19" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-                        <path d="M13 6L19 12L13 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                            stroke-linejoin="round" />
-                    </svg>
-                </button>
-
-            </form>
-
-            <p class="search-hint">Try a city like Addis Ababa, Jimma, London, or Tokyo.</p>
-
+          <p class="search-hint">
+            Try a city like Addis Ababa, Jimma, London, or Tokyo.
+          </p>
         </section>
 
         <!-- Status message -->
         <section id="status-message" class="status-message" aria-live="polite">
+          <div class="status-icon" aria-hidden="true">
+            <svg
+              viewBox="0 0 48 48"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M15 34H35C39.42 34 43 30.42 43 26C43 21.9 39.9 18.5 35.93 18.04C34.65 13.36 30.37 10 25.3 10C19.82 10 15.28 13.92 14.3 19.12C13.87 19.04 13.44 19 13 19C8.03 19 4 23.03 4 28C4 31.31 6.69 34 10 34H15Z"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
 
-            <div class="status-icon" aria-hidden="true">
-                <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path
-                        d="M15 34H35C39.42 34 43 30.42 43 26C43 21.9 39.9 18.5 35.93 18.04C34.65 13.36 30.37 10 25.3 10C19.82 10 15.28 13.92 14.3 19.12C13.87 19.04 13.44 19 13 19C8.03 19 4 23.03 4 28C4 31.31 6.69 34 10 34H15Z"
-                        stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
-                </svg>
-            </div>
-
-            <div>
-                <h2 id="status-title">Search for a city</h2>
-                <p id="status-text">Discover the current weather and five-day forecast.</p>
-            </div>
-
+          <div>
+            <h2 id="status-title">Search for a city</h2>
+            <p id="status-text">
+              Discover the current weather and five-day forecast.
+            </p>
+          </div>
         </section>
 
         <!-- Weather content -->
         <div id="weather-content" class="weather-content hidden">
+          <!-- Current weather -->
+          <section class="current-weather glass-card">
+            <div class="current-weather-top">
+              <div class="current-location">
+                <span class="country-label" id="country-name">ETHIOPIA</span>
+                <h2 id="city-name">Jimma</h2>
+                <p id="current-date">Today</p>
+              </div>
 
-            <!-- Current weather -->
-            <section class="current-weather glass-card">
-
-                <div class="current-weather-top">
-
-                    <div class="current-location">
-                        <span class="country-label" id="country-name">ETHIOPIA</span>
-                        <h2 id="city-name">Jimma</h2>
-                        <p id="current-date">Today</p>
-                    </div>
-
-                    <div class="weather-condition">
-                        <div id="current-weather-icon" class="weather-icon" aria-hidden="true">
-                            ☀️
-                        </div>
-
-                        <span id="weather-description">Clear sky</span>
-                    </div>
-
+              <div class="weather-condition">
+                <div
+                  id="current-weather-icon"
+                  class="weather-icon"
+                  aria-hidden="true"
+                >
+                  ☀️
                 </div>
 
-                <div class="temperature-section">
+                <span id="weather-description">Clear sky</span>
+              </div>
+            </div>
 
-                    <div class="temperature">
-                        <span id="current-temperature">24</span>
-                        <span class="temperature-unit">°C</span>
-                    </div>
+            <div class="temperature-section">
+              <div class="temperature">
+                <span id="current-temperature">24</span>
+                <span class="temperature-unit">°C</span>
+              </div>
 
-                    <div class="temperature-details">
-                        <p>
-                            Feels like
-                            <strong id="feels-like">
-                                <span class="feels-temperature">24</span><span class="feels-unit">°C</span>
-                            </strong>
-                        </p>
+              <div class="temperature-details">
+                <p>
+                  Feels like
+                  <strong id="feels-like">
+                    <span class="feels-temperature">24</span
+                    ><span class="feels-unit">°C</span>
+                  </strong>
+                </p>
 
-                        <div class="high-low">
-                            <span>
-                                <span class="detail-icon">↑</span>
-                                <strong id="today-high">--°</strong>
-                            </span>
+                <div class="high-low">
+                  <span>
+                    <span class="detail-icon" aria-hidden="true">↑</span>
+                    <span class="sr-only">High</span>
+                    <strong id="today-high">--°</strong>
+                  </span>
 
-                            <span>
-                                <span class="detail-icon">↓</span>
-                                <strong id="today-low">--°</strong>
-                            </span>
-                        </div>
-                    </div>
-
+                  <span>
+                    <span class="detail-icon" aria-hidden="true">↓</span>
+                    <span class="sr-only">Low</span>
+                    <strong id="today-low">--°</strong>
+                  </span>
                 </div>
+              </div>
+            </div>
 
-                <div class="current-details">
+            <div class="current-details">
+              <div class="weather-detail">
+                <span class="detail-icon-wrapper" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M12 3V21"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                    />
+                    <path
+                      d="M8 7L12 3L16 7"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M8 17L12 21L16 17"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
 
-                    <div class="weather-detail">
-                        <span class="detail-icon-wrapper" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M12 3V21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-                                <path d="M8 7L12 3L16 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-                                    stroke-linejoin="round" />
-                                <path d="M8 17L12 21L16 17" stroke="currentColor" stroke-width="1.8"
-                                    stroke-linecap="round" stroke-linejoin="round" />
-                            </svg>
-                        </span>
-
-                        <div>
-                            <span>Wind</span>
-                            <strong id="wind-speed">-- km/h</strong>
-                        </div>
-                    </div>
-
-                    <div class="weather-detail">
-                        <span class="detail-icon-wrapper" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path
-                                    d="M12 3C12 3 6 10 6 14.5C6 17.81 8.69 20.5 12 20.5C15.31 20.5 18 17.81 18 14.5C18 10 12 3 12 3Z"
-                                    stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
-                            </svg>
-                        </span>
-
-                        <div>
-                            <span>Humidity</span>
-                            <strong id="humidity">--%</strong>
-                        </div>
-                    </div>
-
-                    <div class="weather-detail">
-                        <span class="detail-icon-wrapper" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8" />
-                                <path d="M12 7V12L15.5 14" stroke="currentColor" stroke-width="1.8"
-                                    stroke-linecap="round" stroke-linejoin="round" />
-                            </svg>
-                        </span>
-
-                        <div>
-                            <span>Daylight</span>
-                            <strong id="daylight-hours">-- hrs</strong>
-                        </div>
-                    </div>
-
+                <div>
+                  <span>Wind</span>
+                  <strong id="wind-speed">-- km/h</strong>
                 </div>
+              </div>
 
-            </section>
+              <div class="weather-detail">
+                <span class="detail-icon-wrapper" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M12 3C12 3 6 10 6 14.5C6 17.81 8.69 20.5 12 20.5C15.31 20.5 18 17.81 18 14.5C18 10 12 3 12 3Z"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
 
-            <!-- Forecast -->
-            <section class="forecast-section">
-
-                <div class="section-heading">
-                    <div>
-                        <span class="section-label">LOOK AHEAD</span>
-                        <h2>5-Day Forecast</h2>
-                    </div>
-
-                    <span class="forecast-note">Daily conditions</span>
+                <div>
+                  <span>Humidity</span>
+                  <strong id="humidity">--%</strong>
                 </div>
+              </div>
 
-                <div id="forecast-grid" class="forecast-grid">
+              <div class="weather-detail">
+                <span class="detail-icon-wrapper" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="8.5"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                    />
+                    <path
+                      d="M12 7V12L15.5 14"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
 
-                    <!-- Forecast cards are generated by JavaScript -->
-
+                <div>
+                  <span>Daylight</span>
+                  <strong id="daylight-hours">-- hrs</strong>
                 </div>
+              </div>
+            </div>
+          </section>
 
-            </section>
+          <!-- Forecast -->
+          <section class="forecast-section">
+            <div class="section-heading">
+              <div>
+                <span class="section-label">LOOK AHEAD</span>
+                <h2>5-Day Forecast</h2>
+              </div>
 
+              <span class="forecast-note">Daily conditions</span>
+            </div>
+
+            <div id="forecast-grid" class="forecast-grid">
+              <!-- Forecast cards are generated by JavaScript -->
+            </div>
+          </section>
         </div>
+      </main>
 
-        <!-- Footer -->
-        <footer class="dashboard-footer">
+      <!-- Footer -->
+      <footer class="dashboard-footer">
+        <p>
+          SkyCast
+          <span aria-hidden="true">•</span>
+          Powered by Open-Meteo
+        </p>
 
-            <p>
-                SkyCast
-                <span aria-hidden="true">•</span>
-                Powered by Open-Meteo
-            </p>
-
-            <p>Weather data for your world.</p>
-
-        </footer>
-
-    </main>
+        <p>Weather data for your world.</p>
+      </footer>
+    </div>
 
     <script type="module" src="dist/js/app.js"></script>
-
-</body>
-
+  </body>
 </html>

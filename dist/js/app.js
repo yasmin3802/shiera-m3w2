@@ -1,12 +1,24 @@
 // Main application logic
 import { searchCity, getWeather } from "./api.js";
-import { renderCurrentWeather, renderForecast, showWeatherContent, showStatus } from "./render.js";
-//  SELECT ELEMENTS 
-const searchForm = document.getElementById("search-form");
-const cityInput = document.getElementById("city-input");
-const clearSearch = document.getElementById("clear-search");
-//  LOAD WEATHER 
+import { renderCurrentWeather, renderForecast, showWeatherContent, showStatus, } from "./render.js";
+// SELECT ELEMENTS
+// Finds an element or fails with a clear message (instead of "cannot read properties of null")
+function getElement(id) {
+    const element = document.getElementById(id);
+    if (!element) {
+        throw new Error(`Missing element: #${id}`);
+    }
+    return element;
+}
+const searchForm = getElement("search-form");
+const cityInput = getElement("city-input");
+const clearSearch = getElement("clear-search");
+// LOAD WEATHER
+// Each search gets a number. If a newer search starts, older results are ignored,
+// so a slow earlier request can never overwrite a newer one.
+let latestRequest = 0;
 async function loadWeather(city) {
+    const requestId = ++latestRequest;
     const cityName = city.trim();
     if (!cityName) {
         showStatus("Enter a city", "Please enter a city name to search.");
@@ -16,26 +28,27 @@ async function loadWeather(city) {
     try {
         const location = await searchCity(cityName);
         const weather = await getWeather(location.latitude, location.longitude);
+        if (requestId !== latestRequest)
+            return; // a newer search replaced this one
         renderCurrentWeather(location, weather);
         renderForecast(weather);
         showWeatherContent();
     }
     catch (error) {
-        const message = error instanceof Error
-            ? error.message
-            : "Unable to load weather data.";
-        showStatus("Something went wrong", message);
+        if (requestId !== latestRequest)
+            return;
+        showStatus("Something went wrong", error instanceof Error ? error.message : "Unable to load weather data.");
     }
 }
-//  HANDLE SEARCH 
+// HANDLE SEARCH
 searchForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     await loadWeather(cityInput.value);
 });
-//  CLEAR SEARCH 
+// CLEAR SEARCH
 clearSearch.addEventListener("click", () => {
     cityInput.value = "";
     cityInput.focus();
 });
-//  LOAD DEFAULT CITY 
-loadWeather("Addis Ababa");
+// LOAD DEFAULT CITY
+void loadWeather("Addis Ababa");

@@ -1,135 +1,162 @@
 // Open-Meteo API functions
 
-const GEOCODING_URL =
-    "https://geocoding-api.open-meteo.com/v1/search";
+const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
+const WEATHER_URL = "https://api.open-meteo.com/v1/forecast";
+const REQUEST_TIMEOUT_MS = 10_000;
 
-const WEATHER_URL =
-    "https://api.open-meteo.com/v1/forecast";
-
-
-//  TYPES 
+// TYPES
 
 export interface Location {
-    name: string;
-    country: string;
-    latitude: number;
-    longitude: number;
+  name: string;
+  country: string;
+  latitude: number;
+  longitude: number;
 }
 
 interface GeocodingResult {
-    name: string;
-    country?: string;
-    latitude: number;
-    longitude: number;
+  name: string;
+  country?: string;
+  latitude: number;
+  longitude: number;
 }
 
 interface GeocodingResponse {
-    results?: GeocodingResult[];
+  results?: GeocodingResult[];
 }
 
 interface CurrentWeather {
-    temperature_2m: number;
-    apparent_temperature: number;
-    relative_humidity_2m: number;
-    wind_speed_10m: number;
-    weather_code: number;
-    time: string;
+  temperature_2m: number;
+  apparent_temperature: number;
+  relative_humidity_2m: number;
+  wind_speed_10m: number;
+  weather_code: number;
+  time: string;
 }
 
 interface DailyWeather {
-    time: string[];
-    temperature_2m_max: number[];
-    temperature_2m_min: number[];
-    weather_code: number[];
-    sunrise: string[];
-    sunset: string[];
+  time: string[];
+  temperature_2m_max: number[];
+  temperature_2m_min: number[];
+  weather_code: number[];
+  sunrise: string[];
+  sunset: string[];
 }
 
 export interface WeatherResponse {
-    current: CurrentWeather;
-    daily: DailyWeather;
+  current: CurrentWeather;
+  daily: DailyWeather;
 }
 
+// HELPERS
 
-//  SEARCH CITY 
+// One place for every request: handles network failures, timeouts and bad responses
+async function fetchJson(url: URL, failureMessage: string): Promise<unknown> {
+  let response: Response;
 
-export async function searchCity(
-    city: string
-): Promise<Location> {
-
-    const url = new URL(GEOCODING_URL);
-
-    url.searchParams.set("name", city);
-    url.searchParams.set("count", "1");
-    url.searchParams.set("language", "en");
-    url.searchParams.set("format", "json");
-
-    const response = await fetch(url);
-
-    if (!response.ok) {
-        throw new Error("Unable to search for the city.");
+  try {
+    response = await fetch(url, {
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+  } catch (error: unknown) {
+    if (error instanceof DOMException && error.name === "TimeoutError") {
+      throw new Error("The request took too long. Please try again.");
     }
 
-    const data =
-        (await response.json()) as GeocodingResponse;
+    throw new Error("Network problem. Check your connection and try again.");
+  }
 
-    if (!data.results || data.results.length === 0) {
-        throw new Error(`We couldn't find "${city}".`);
-    }
+  if (!response.ok) {
+    throw new Error(failureMessage);
+  }
 
-    const location = data.results[0];
-
-    return {
-        name: location.name,
-        country: location.country ?? "",
-        latitude: location.latitude,
-        longitude: location.longitude
-    };
+  return response.json();
 }
 
+// Checks the data really has the shape we are about to use
+function isWeatherResponse(data: unknown): data is WeatherResponse {
+  if (typeof data !== "object" || data === null) {
+    return false;
+  }
 
-// GET WEATHER 
+  const { current, daily } = data as Record<string, unknown>;
+
+  return (
+    typeof current === "object" &&
+    current !== null &&
+    typeof daily === "object" &&
+    daily !== null &&
+    Array.isArray((daily as Record<string, unknown>).time)
+  );
+}
+
+// SEARCH CITY
+
+export async function searchCity(city: string): Promise<Location> {
+  const url = new URL(GEOCODING_URL);
+
+  url.searchParams.set("name", city);
+  url.searchParams.set("count", "1");
+  url.searchParams.set("language", "en");
+  url.searchParams.set("format", "json");
+
+  const data = (await fetchJson(
+    url,
+    "Unable to search for the city.",
+  )) as GeocodingResponse;
+  const match = data.results?.[0];
+
+  if (!match) {
+    throw new Error(`We couldn't find "${city}".`);
+  }
+
+  return {
+    name: match.name,
+    country: match.country ?? "",
+    latitude: match.latitude,
+    longitude: match.longitude,
+  };
+}
+
+// GET WEATHER
 
 export async function getWeather(
-    latitude: number,
-    longitude: number
+  latitude: number,
+  longitude: number,
 ): Promise<WeatherResponse> {
+  const url = new URL(WEATHER_URL);
 
-    const url = new URL(WEATHER_URL);
+  url.searchParams.set("latitude", String(latitude));
+  url.searchParams.set("longitude", String(longitude));
+  url.searchParams.set(
+    "current",
+    [
+      "temperature_2m",
+      "apparent_temperature",
+      "relative_humidity_2m",
+      "wind_speed_10m",
+      "weather_code",
+    ].join(","),
+  );
+  url.searchParams.set(
+    "daily",
+    [
+      "temperature_2m_max",
+      "temperature_2m_min",
+      "weather_code",
+      "sunrise",
+      "sunset",
+    ].join(","),
+  );
+  url.searchParams.set("forecast_days", "5");
+  url.searchParams.set("timezone", "auto");
 
-    url.searchParams.set("latitude", latitude.toString());
-    url.searchParams.set("longitude", longitude.toString());
+  const data = await fetchJson(url, "Unable to load weather data.");
 
-    url.searchParams.set(
-        "current",
-        [
-            "temperature_2m",
-            "apparent_temperature",
-            "relative_humidity_2m",
-            "wind_speed_10m",
-            "weather_code"
-        ].join(",")
+  if (!isWeatherResponse(data)) {
+    throw new Error(
+      "The weather service sent unexpected data. Please try again.",
     );
+  }
 
-    url.searchParams.set(
-        "daily",
-        [
-            "temperature_2m_max",
-            "temperature_2m_min",
-            "weather_code",
-            "sunrise",
-            "sunset"
-        ].join(",")
-    );
-
-    url.searchParams.set("forecast_days", "5");
-    url.searchParams.set("timezone", "auto");
-
-    const response = await fetch(url);
-
-    if (!response.ok) {
-        throw new Error("Unable to load weather data.");
-    }
-
-    return (await response.json()) as WeatherResponse;
+  return data;
 }
