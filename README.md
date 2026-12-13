@@ -2,6 +2,8 @@
 
 A responsive weather dashboard built with **TypeScript**. Search any city to see the current conditions and a five-day forecast, powered by the free [Open-Meteo](https://open-meteo.com/) API (no API key needed).
 
+**[Live demo](https://yasmin3802.github.io/shiera-m3w2/)**
+
 ## Screenshots
 
 <table>
